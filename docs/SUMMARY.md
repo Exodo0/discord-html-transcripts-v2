@@ -1,12 +1,12 @@
-# Table of contents
+# Egologic Space · Documentation
 
-- [🏠 Home](README.md)
+- [Home](README.md)
 
 ## Guides
 
-- [soon™️](guides/soon-tm.md)
+- [Archiving transcripts and images](guides/archiving-transcripts.md)
 
-## API Reference
+## API reference
 
 - [createTranscript](api-reference/createtranscript.md)
 - [generateFromMessages](api-reference/generatefrommessages.md)

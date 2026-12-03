@@ -1,4 +1,4 @@
-import { DiscordHeader, DiscordMessages as DiscordMessagesComponent } from '@derockdev/discord-components-react';
+import { DiscordHeader, DiscordMessages as DiscordMessagesComponent } from './renderers/primitives';
 import { ChannelType } from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '.';
@@ -72,7 +72,7 @@ export default async function DiscordMessages({ messages, channel, callbacks, ..
               href="https://github.com/Exodo0/discord-html-transcripts-v2"
               style={{ color: '#00a8fc', textDecoration: 'none' }}
             >
-              discord-html-transcripts
+              Egologic Space
             </a>
             .
           </span>

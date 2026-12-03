@@ -1,5 +1,5 @@
 import React from 'react';
-import { DiscordSpoiler } from '@derockdev/discord-components-react';
+import { DiscordSpoiler } from '../primitives';
 
 interface DiscordThumbnailProps {
   url: string;
@@ -9,17 +9,9 @@ interface DiscordThumbnailProps {
 
 function DiscordThumbnail({ url, description, spoiler }: DiscordThumbnailProps) {
   const thumbnail = (
-    <img
-      src={url}
-      alt={description || 'Thumbnail'}
-      style={{
-        width: '80px',
-        height: '80px',
-        objectFit: 'cover',
-        borderRadius: '8px',
-        flexShrink: 0,
-      }}
-    />
+    <div className="dcv2-thumbnail">
+      <img src={url} alt={description || 'Thumbnail'} loading="lazy" />
+    </div>
   );
 
   if (spoiler) {

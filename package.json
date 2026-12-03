@@ -1,6 +1,6 @@
 {
   "name": "discord-html-transcripts-v2",
-  "version": "4.6.2",
+  "version": "5.0.0",
   "description": "A nicely formatted html transcript generator for discord.js with V2 Components support.",
   "main": "dist/index.js",
   "homepage": "https://github.com/Exodo0/discord-html-transcripts-v2",
@@ -29,6 +29,7 @@
   "author": "Exodo0 <syphron@egologic.cloud>",
   "license": "Apache-2.0",
   "files": [
+    "assets/egologic-space-poster.webp",
     "dist/**/*.js",
     "dist/**/*.d.ts",
     "dist/**/*.js.map"
@@ -54,8 +55,6 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@derockdev/discord-components-core": "^3.6.1",
-    "@derockdev/discord-components-react": "^3.6.1",
     "debug": "^4.4.3",
     "discord-markdown-parser": "~1.3.1",
     "react": "19.2.8",
@@ -66,18 +65,6 @@
   },
   "peerDependencies": {
     "discord.js": "^14.0.0 || ^15.0.0"
-  },
-  "overrides": {
-    "react": "$react",
-    "react-dom": "$react-dom"
-  },
-  "pnpm": {
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "react": "$react",
-        "react-dom": "$react-dom"
-      }
-    }
   },
   "packageManager": "pnpm@10.11.0+sha512.6540583f41cc5f628eb3d9773ecee802f4f9ef9923cc45b69890fb47991d4b092964694ec3a4f738a420c918a333062c8b925d312f42e4f0c263eb603551f977"
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { APIAttachment, APIMessage, Attachment as AttachmentType, MediaGalleryComponent } from 'discord.js';
-import { DiscordSpoiler } from '@derockdev/discord-components-react';
+import { DiscordSpoiler } from '../primitives';
 import { getGalleryLayout, getImageStyle } from './utils';
 import type { ResolveImageCallback } from '../../../downloader/images';
 
@@ -101,16 +101,7 @@ async function DiscordMediaGallery({ component, attachments, resolveImageSrc, me
   );
 
   return (
-    <div
-      className="discord-media-gallery"
-      style={{
-        ...getGalleryLayout(count),
-        borderRadius: '8px',
-        overflow: 'hidden',
-        marginTop: '4px',
-        marginBottom: '4px',
-      }}
-    >
+    <div className="dcv2-media-gallery" style={getGalleryLayout(count)}>
       {resolvedItems.map((item, idx) => {
         if (!item.url) return null;
 
@@ -129,26 +120,10 @@ async function DiscordMediaGallery({ component, attachments, resolveImageSrc, me
         );
 
         return (
-          <div key={idx} style={{ ...getImageStyle(idx, count), position: 'relative' }}>
+          <div key={idx} className="dcv2-media-gallery-item" style={getImageStyle(idx, count)}>
             {item.spoiler ? <DiscordSpoiler>{imageElement}</DiscordSpoiler> : imageElement}
             {hasMore && idx === resolvedItems.length - 1 && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: 'rgba(0, 0, 0, 0.7)',
-                  color: 'white',
-                  fontSize: '20px',
-                  fontWeight: 'bold',
-                  fontFamily: 'Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}
-              >
+              <div className="dcv2-media-gallery-overlay">
                 +{count - 10}
               </div>
             )}
