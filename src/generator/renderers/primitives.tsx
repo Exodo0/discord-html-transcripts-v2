@@ -91,7 +91,11 @@ export function DiscordMessage({
             {author ?? profile}
           </span>
           {bot && <span className="discord-badge discord-badge-bot">BOT</span>}
-          {verified && <span className="discord-badge discord-badge-verified" aria-label="Verified">✓</span>}
+          {verified && (
+            <span className="discord-badge discord-badge-verified" aria-label="Verified">
+              ✓
+            </span>
+          )}
           {roleName && (
             <span className="discord-role-badge">
               {roleIcon && <img src={roleIcon} alt="" loading="lazy" />}
@@ -110,7 +114,12 @@ export function DiscordMessage({
 }
 
 export function DiscordCommand({ command }: { command: string; profile: string } & SlotProps) {
-  return <span className="discord-command"><span className="discord-command-prefix">/</span>{command.replace(/^\//, '')}</span>;
+  return (
+    <span className="discord-command">
+      <span className="discord-command-prefix">/</span>
+      {command.replace(/^\//, '')}
+    </span>
+  );
 }
 
 export function DiscordAttachments({ children, slot }: ChildrenProps & SlotProps) {
@@ -162,9 +171,16 @@ export function DiscordAttachment({
 
   return (
     <a className="discord-attachment discord-attachment-file" href={url} target="_blank" rel="noreferrer">
-      <span className="discord-file-icon" aria-hidden="true">↧</span>
-      <span className="discord-file-details"><strong>{name}</strong>{size && <small>{size}</small>}</span>
-      <span className="discord-file-download" aria-hidden="true">↓</span>
+      <span className="discord-file-icon" aria-hidden="true">
+        ↧
+      </span>
+      <span className="discord-file-details">
+        <strong>{name}</strong>
+        {size && <small>{size}</small>}
+      </span>
+      <span className="discord-file-download" aria-hidden="true">
+        ↓
+      </span>
     </a>
   );
 }
@@ -185,13 +201,20 @@ export function DiscordReactions({ children }: ChildrenProps & SlotProps) {
 export function DiscordThread({ name, cta, children }: ChildrenProps & { name: string; cta: string } & SlotProps) {
   return (
     <section className="discord-thread">
-      <div className="discord-thread-heading"><strong>{name}</strong><span>{cta}</span></div>
+      <div className="discord-thread-heading">
+        <strong>{name}</strong>
+        <span>{cta}</span>
+      </div>
       <div className="discord-thread-preview">{children}</div>
     </section>
   );
 }
 
-export function DiscordThreadMessage({ author, avatar, children }: ChildrenProps & { profile: string; author?: string; avatar?: string }) {
+export function DiscordThreadMessage({
+  author,
+  avatar,
+  children,
+}: ChildrenProps & { profile: string; author?: string; avatar?: string }) {
   return (
     <div className="discord-thread-message">
       {avatar && <img src={avatar} alt="" loading="lazy" />}
@@ -201,8 +224,16 @@ export function DiscordThreadMessage({ author, avatar, children }: ChildrenProps
   );
 }
 
-export function DiscordSystemMessage({ type, id, children }: ChildrenProps & { type: 'join' | 'pin' | 'boost' | 'thread'; id?: string }) {
-  return <div id={id} className={`discord-system-message discord-system-message-${type}`}>{children}</div>;
+export function DiscordSystemMessage({
+  type,
+  id,
+  children,
+}: ChildrenProps & { type: 'join' | 'pin' | 'boost' | 'thread'; id?: string }) {
+  return (
+    <div id={id} className={`discord-system-message discord-system-message-${type}`}>
+      {children}
+    </div>
+  );
 }
 
 export function DiscordReply({
@@ -217,18 +248,19 @@ export function DiscordReply({
   op,
   server,
   command,
-}: ChildrenProps & SlotProps & {
-  edited?: boolean;
-  attachment?: boolean;
-  author?: string;
-  avatar?: string;
-  roleColor?: string;
-  bot?: boolean;
-  verified?: boolean;
-  op?: boolean;
-  server?: boolean;
-  command?: boolean;
-}) {
+}: ChildrenProps &
+  SlotProps & {
+    edited?: boolean;
+    attachment?: boolean;
+    author?: string;
+    avatar?: string;
+    roleColor?: string;
+    bot?: boolean;
+    verified?: boolean;
+    op?: boolean;
+    server?: boolean;
+    command?: boolean;
+  }) {
   return (
     <div className="discord-reply">
       <span className="discord-reply-connector" aria-hidden="true" />
@@ -237,7 +269,11 @@ export function DiscordReply({
         <div className="discord-reply-author" style={roleColor ? { color: roleColor } : undefined}>
           {author ?? 'Message'}
           {bot && <span className="discord-badge discord-badge-bot">BOT</span>}
-          {verified && <span className="discord-badge discord-badge-verified" aria-label="Verified">✓</span>}
+          {verified && (
+            <span className="discord-badge discord-badge-verified" aria-label="Verified">
+              ✓
+            </span>
+          )}
           {op && <span className="discord-badge">OP</span>}
           {server && <span className="discord-badge">SERVER</span>}
           {command && <span className="discord-badge">APP</span>}
@@ -262,17 +298,18 @@ export function DiscordEmbed({
   image,
   thumbnail,
   url,
-}: ChildrenProps & SlotProps & {
-  embedTitle?: string;
-  authorImage?: string;
-  authorName?: string;
-  authorUrl?: string;
-  color?: string;
-  image?: string;
-  thumbnail?: string;
-  url?: string;
-}) {
-  const title = embedTitle ? (url ? <a href={url}>{embedTitle}</a> : embedTitle) : null;
+}: ChildrenProps &
+  SlotProps & {
+    embedTitle?: string;
+    authorImage?: string;
+    authorName?: string;
+    authorUrl?: string;
+    color?: string;
+    image?: string;
+    thumbnail?: string;
+    url?: string;
+  }) {
+  const title = embedTitle ? url ? <a href={url}>{embedTitle}</a> : embedTitle : null;
   return (
     <article className="discord-embed" style={color ? { borderLeftColor: color } : undefined}>
       {(authorName || authorImage) && (
@@ -297,11 +334,24 @@ export function DiscordEmbedFields({ children }: ChildrenProps & SlotProps) {
   return <div className="discord-embed-fields">{children}</div>;
 }
 
-export function DiscordEmbedField({ children, fieldTitle, inline }: ChildrenProps & { fieldTitle: string; inline?: boolean; inlineIndex?: number }) {
-  return <div className={`discord-embed-field${inline ? ' discord-embed-field-inline' : ''}`}><strong>{fieldTitle}</strong><div>{children}</div></div>;
+export function DiscordEmbedField({
+  children,
+  fieldTitle,
+  inline,
+}: ChildrenProps & { fieldTitle: string; inline?: boolean; inlineIndex?: number }) {
+  return (
+    <div className={`discord-embed-field${inline ? ' discord-embed-field-inline' : ''}`}>
+      <strong>{fieldTitle}</strong>
+      <div>{children}</div>
+    </div>
+  );
 }
 
-export function DiscordEmbedFooter({ children, footerImage, timestamp }: ChildrenProps & SlotProps & { footerImage?: string; timestamp?: string }) {
+export function DiscordEmbedFooter({
+  children,
+  footerImage,
+  timestamp,
+}: ChildrenProps & SlotProps & { footerImage?: string; timestamp?: string }) {
   return (
     <div className="discord-embed-footer">
       {footerImage && <img src={footerImage} alt="" loading="lazy" />}
@@ -317,7 +367,13 @@ export function DiscordActionRow({ children }: ChildrenProps) {
 
 export function DiscordSpoiler({ children }: ChildrenProps & SlotProps) {
   return (
-    <span className="discord-spoiler" role="button" tabIndex={0} aria-label="Spoiler, click to reveal" aria-expanded="false">
+    <span
+      className="discord-spoiler"
+      role="button"
+      tabIndex={0}
+      aria-label="Spoiler, click to reveal"
+      aria-expanded="false"
+    >
       {children}
     </span>
   );
@@ -340,19 +396,53 @@ export function DiscordInlineCode({ children }: ChildrenProps) {
 }
 
 export function DiscordCodeBlock({ language, code }: { language?: string; code: string }) {
-  return <pre className="discord-code-block"><code data-language={language || undefined}>{code}</code></pre>;
+  return (
+    <pre className="discord-code-block">
+      <code data-language={language || undefined}>{code}</code>
+    </pre>
+  );
 }
 
 export function DiscordQuote({ children }: ChildrenProps) {
   return <blockquote className="discord-quote">{children}</blockquote>;
 }
 
-export function DiscordMention({ children, type, color, highlight }: ChildrenProps & { type: string; color?: string; highlight?: boolean }) {
-  return <span className={`discord-mention discord-mention-${type}${highlight ? ' discord-mention-highlight' : ''}`} style={color ? { color } : undefined}>{children}</span>;
+export function DiscordMention({
+  children,
+  type,
+  color,
+  highlight,
+}: ChildrenProps & { type: string; color?: string; highlight?: boolean }) {
+  return (
+    <span
+      className={`discord-mention discord-mention-${type}${highlight ? ' discord-mention-highlight' : ''}`}
+      style={color ? { color } : undefined}
+    >
+      {children}
+    </span>
+  );
 }
 
-export function DiscordCustomEmoji({ name, url, embedEmoji, largeEmoji }: { name?: string | null; url: string; embedEmoji?: boolean; largeEmoji?: boolean }) {
-  return <img className={`discord-custom-emoji${embedEmoji ? ' discord-custom-emoji-embed' : ''}${largeEmoji ? ' discord-custom-emoji-large' : ''}`} src={url} alt={name ?? 'emoji'} title={name ?? undefined} loading="lazy" />;
+export function DiscordCustomEmoji({
+  name,
+  url,
+  embedEmoji,
+  largeEmoji,
+}: {
+  name?: string | null;
+  url: string;
+  embedEmoji?: boolean;
+  largeEmoji?: boolean;
+}) {
+  return (
+    <img
+      className={`discord-custom-emoji${embedEmoji ? ' discord-custom-emoji-embed' : ''}${largeEmoji ? ' discord-custom-emoji-large' : ''}`}
+      src={url}
+      alt={name ?? 'emoji'}
+      title={name ?? undefined}
+      loading="lazy"
+    />
+  );
 }
 
 export function DiscordTime({ timestamp, format }: { timestamp: number; format?: string }) {
@@ -378,14 +468,34 @@ export function DiscordTime({ timestamp, format }: { timestamp: number; format?:
     };
 
     switch (format) {
-      case 't': label = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); break;
-      case 'T': label = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }); break;
-      case 'd': label = date.toLocaleDateString(); break;
-      case 'D': label = date.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' }); break;
-      case 'F': label = date.toLocaleString([], { dateStyle: 'full', timeStyle: 'short' }); break;
-      case 'R': label = relativeTime(); break;
-      default: label = date.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+      case 't':
+        label = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        break;
+      case 'T':
+        label = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+        break;
+      case 'd':
+        label = date.toLocaleDateString();
+        break;
+      case 'D':
+        label = date.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+        break;
+      case 'F':
+        label = date.toLocaleString([], { dateStyle: 'full', timeStyle: 'short' });
+        break;
+      case 'R':
+        label = relativeTime();
+        break;
+      case undefined:
+        label = date.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+        break;
+      default:
+        label = date.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
     }
   }
-  return <time className="discord-time" dateTime={iso} title={iso}>{label}</time>;
+  return (
+    <time className="discord-time" dateTime={iso} title={iso}>
+      {label}
+    </time>
+  );
 }

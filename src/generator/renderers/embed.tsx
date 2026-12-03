@@ -5,7 +5,7 @@ import {
   DiscordEmbedFields,
   DiscordEmbedFooter,
 } from './primitives';
-import type { Embed, Message } from 'discord.js';
+import type { Embed } from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '..';
 import { calculateInlineIndex } from '../../utils/embeds';
@@ -13,7 +13,7 @@ import MessageContent, { RenderType } from './content';
 
 type RenderEmbedContext = RenderMessageContext & {
   index: number;
-  message: Message;
+  message: { id: string | null };
 };
 
 export async function DiscordEmbed({ embed, context }: { embed: Embed; context: RenderEmbedContext }) {

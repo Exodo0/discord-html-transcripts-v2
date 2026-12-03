@@ -3,7 +3,6 @@ import {
   ComponentType,
   type APIMessage,
   type Attachment as AttachmentType,
-  type Message,
   type ThumbnailComponent,
   type MessageActionRowComponent,
   type TopLevelComponent,
@@ -57,7 +56,7 @@ export default function ComponentRow({
   id: number;
   context: RenderMessageContext;
   attachments?: Map<string, AttachmentType>;
-  message?: Message;
+  message?: { toJSON: (() => unknown) | null };
 }) {
   switch (component.type) {
     case ComponentType.ActionRow:
@@ -107,26 +106,28 @@ export default function ComponentRow({
       }
       const fileName = attachment?.name ?? (attachmentName || fallbackName);
       const fileSize = attachment ? formatFileSize(attachment.size) : undefined;
-      return (
-        component.spoiler ? (
-          <DiscordSpoiler key={component.id} slot="attachment">
-            <a className="dcv2-file" href={fileUrl} target="_blank" rel="noreferrer">
-              <span className="dcv2-file-icon" aria-hidden="true">▤</span>
-              <span className="dcv2-file-info">
-                <span className="dcv2-file-name">{fileName}</span>
-                {fileSize && <span className="dcv2-file-size">{fileSize}</span>}
-              </span>
-            </a>
-          </DiscordSpoiler>
-        ) : (
-          <a key={component.id} className="dcv2-file" href={fileUrl} target="_blank" rel="noreferrer">
-            <span className="dcv2-file-icon" aria-hidden="true">▤</span>
+      return component.spoiler ? (
+        <DiscordSpoiler key={component.id} slot="attachment">
+          <a className="dcv2-file" href={fileUrl} target="_blank" rel="noreferrer">
+            <span className="dcv2-file-icon" aria-hidden="true">
+              ▤
+            </span>
             <span className="dcv2-file-info">
               <span className="dcv2-file-name">{fileName}</span>
               {fileSize && <span className="dcv2-file-size">{fileSize}</span>}
             </span>
           </a>
-        )
+        </DiscordSpoiler>
+      ) : (
+        <a key={component.id} className="dcv2-file" href={fileUrl} target="_blank" rel="noreferrer">
+          <span className="dcv2-file-icon" aria-hidden="true">
+            ▤
+          </span>
+          <span className="dcv2-file-info">
+            <span className="dcv2-file-name">{fileName}</span>
+            {fileSize && <span className="dcv2-file-size">{fileSize}</span>}
+          </span>
+        </a>
       );
     }
 
@@ -137,7 +138,7 @@ export default function ComponentRow({
           key={id}
           attachments={attachments ?? new Map()}
           resolveImageSrc={context.callbacks.resolveImageSrc}
-          message={message?.toJSON() as APIMessage}
+          message={message?.toJSON?.() as APIMessage | undefined}
         />
       );
 
@@ -162,10 +163,7 @@ export default function ComponentRow({
 
     case ComponentType.TextDisplay:
       return (
-        <div
-          key={id}
-          className="dcv2-text-display"
-        >
+        <div key={id} className="dcv2-text-display">
           <MessageContent content={component.content} context={{ ...context, type: RenderType.NORMAL }} />
         </div>
       );

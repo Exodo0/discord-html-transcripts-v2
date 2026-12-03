@@ -1,5 +1,12 @@
 import { DiscordAttachment, DiscordAttachments } from './primitives';
-import { MessageFlags, type APIMessage, type APIAttachment, type Message } from 'discord.js';
+import {
+  MessageFlags,
+  type APIMessage,
+  type APIAttachment,
+  type Attachment,
+  type Message,
+  type MessageSnapshot,
+} from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '..';
 import { formatBytes } from '../../utils/utils';
@@ -12,9 +19,9 @@ type ForwardedProps = {
   context: RenderMessageContext;
 };
 
-function getAttachmentType(attachment: { contentType?: string | null }): string {
-  const type = attachment.contentType?.split('/')?.[0] ?? 'unknown';
-  if (['audio', 'video', 'image'].includes(type)) return type;
+function getAttachmentType(attachment: Pick<Attachment, 'contentType'>): 'image' | 'video' | 'audio' | 'file' {
+  const type = attachment.contentType?.split('/')[0];
+  if (type === 'audio' || type === 'video' || type === 'image') return type;
   return 'file';
 }
 
@@ -23,24 +30,27 @@ async function SnapshotAttachment({
   snapshot,
   context,
 }: {
-  attachment: Message['attachments'] extends Map<string, infer V> ? V : any;
-  snapshot: Message;
+  attachment: Attachment;
+  snapshot: Pick<MessageSnapshot, 'toJSON'>;
   context: RenderMessageContext;
 }) {
   let url = attachment.url;
   const name = attachment.name;
-  const width = (attachment as any).width;
-  const height = (attachment as any).height;
-  const type = getAttachmentType(attachment as any) as 'image' | 'video' | 'audio' | 'file';
+  const width = attachment.width;
+  const height = attachment.height;
+  const type = getAttachmentType(attachment);
 
   if (type === 'image') {
     try {
-      const downloaded = await context.callbacks.resolveImageSrc(
-        (attachment as any).toJSON() as APIAttachment,
-        snapshot.toJSON() as APIMessage,
-      );
-      if (downloaded !== null) {
-        url = downloaded ?? url;
+      const snapshotData = snapshot.toJSON?.();
+      if (snapshotData) {
+        const downloaded = await context.callbacks.resolveImageSrc(
+          attachment.toJSON() as APIAttachment,
+          snapshotData as APIMessage
+        );
+        if (downloaded !== null) {
+          url = downloaded ?? url;
+        }
       }
     } catch {
       // ignore
@@ -62,38 +72,16 @@ async function SnapshotAttachment({
 }
 
 export default async function ForwardedSnapshots({ message, context }: ForwardedProps) {
-  // Check if message has snapshots
-  // discord.js stores them in message.messageSnapshots (Collection)
-  const snapshots = (message as any).messageSnapshots as Message['attachments'] | Map<string, Message> | undefined;
+  const snapshotList: MessageSnapshot[] = Array.from(message.messageSnapshots.values());
 
-  // Also support direct array check for mocked objects
-  let snapshotList: Message[] = [];
-
-  if (snapshots) {
-    // Collection case
-    if (typeof (snapshots as any).values === 'function') {
-      snapshotList = Array.from((snapshots as any).values()) as Message[];
-    } else if (Array.isArray(snapshots)) {
-      snapshotList = snapshots as Message[];
-    } else if (typeof snapshots === 'object' && (snapshots as any).size === 0) {
-      snapshotList = [];
-    }
-  }
-
-  // Fallback: also check if flags has HasSnapshot but no collection (should still try)
   if (snapshotList.length === 0) return null;
 
   return (
     <>
       {await Promise.all(
         snapshotList.map(async (snapshot, idx) => {
-          const isComponentsV2 = (snapshot.flags as any)?.has?.(MessageFlags.IsComponentsV2) ?? false;
-
-          // Snapshot may be partial, ensure fields exist
-          const content = (snapshot as any).content as string | null | undefined;
-          const embeds = (snapshot as any).embeds as Message['embeds'] | undefined;
-          const attachments = (snapshot as any).attachments as Message['attachments'] | undefined;
-          const components = (snapshot as any).components as Message['components'] | undefined;
+          const isComponentsV2 = snapshot.flags.has(MessageFlags.IsComponentsV2);
+          const { content, embeds, attachments, components } = snapshot;
 
           // If snapshot is empty (should not happen), skip
           const hasContent = !!content;
@@ -107,7 +95,7 @@ export default async function ForwardedSnapshots({ message, context }: Forwarded
 
           return (
             <div
-              key={(snapshot as any).id ?? `snapshot-${idx}`}
+              key={snapshot.id ?? `snapshot-${idx}`}
               style={{
                 borderLeft: '2px solid #4f545c',
                 backgroundColor: '#2b2d31',
@@ -159,9 +147,9 @@ export default async function ForwardedSnapshots({ message, context }: Forwarded
                 <div style={{ marginBottom: hasEmbeds || hasComponents ? '8px' : '0' }}>
                   <DiscordAttachments>
                     {await Promise.all(
-                      Array.from((attachments as Map<string, any>).values()).map(async (att: any) => (
+                      Array.from(attachments.values()).map(async (att) => (
                         <SnapshotAttachment key={att.id} attachment={att} snapshot={snapshot} context={context} />
-                      )),
+                      ))
                     )}
                   </DiscordAttachments>
                 </div>
@@ -174,10 +162,10 @@ export default async function ForwardedSnapshots({ message, context }: Forwarded
                     (embeds as Message['embeds']).map(async (embed, id) => (
                       <DiscordEmbed
                         embed={embed}
-                        context={{ ...context, index: id, message: snapshot as Message }}
-                        key={`${(snapshot as any).id ?? idx}-e-${id}`}
+                        context={{ ...context, index: id, message: snapshot }}
+                        key={`${snapshot.id ?? idx}-e-${id}`}
                       />
-                    )),
+                    ))
                   )}
                 </div>
               )}
@@ -185,24 +173,22 @@ export default async function ForwardedSnapshots({ message, context }: Forwarded
               {/* Snapshot components - always */}
               {hasComponents && (
                 <div>
-                  {(components as Message['components']).map((component, id) => (
+                  {components.map((component, id) => (
                     <ComponentRow
                       key={id}
                       id={id}
-                      component={component as any}
+                      component={component}
                       context={context}
-                      attachments={attachments as any}
-                      message={snapshot as Message}
+                      attachments={attachments}
+                      message={snapshot}
                     />
                   ))}
                 </div>
               )}
             </div>
           );
-        }),
+        })
       )}
     </>
   );
 }
-
-
