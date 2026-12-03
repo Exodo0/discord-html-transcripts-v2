@@ -72,7 +72,7 @@ export default async function DiscordMessages({ messages, channel, callbacks, ..
               href="https://github.com/Exodo0/discord-html-transcripts-v2"
               style={{ color: '#00a8fc', textDecoration: 'none' }}
             >
-              discord-html-transcripts
+              Egologic Space
             </a>
             .
           </span>

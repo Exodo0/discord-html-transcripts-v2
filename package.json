@@ -1,6 +1,6 @@
 {
   "name": "discord-html-transcripts-v2",
-  "version": "4.6.2",
+  "version": "5.0.0",
   "description": "A nicely formatted html transcript generator for discord.js with V2 Components support.",
   "main": "dist/index.js",
   "homepage": "https://github.com/Exodo0/discord-html-transcripts-v2",
@@ -29,6 +29,7 @@
   "author": "Exodo0 <syphron@egologic.cloud>",
   "license": "Apache-2.0",
   "files": [
+    "assets/egologic-space-poster.webp",
     "dist/**/*.js",
     "dist/**/*.d.ts",
     "dist/**/*.js.map"

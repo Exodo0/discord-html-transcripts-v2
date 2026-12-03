@@ -1,51 +1,57 @@
 ---
-description: Welcome to the official discord-html-transcripts-v2 documentation and guide.
+description: Egologic Space documentation for Discord HTML Transcripts.
 ---
 
-# 🏠 Home
+# Egologic Space
 
-Discord HTML Transcripts is a node.js module to generate nice-looking HTML transcripts with full V2 Components support. Processes discord markdown like **bold**, _italics_, ~~strikethroughs~~, and more. Nicely formats attachments, embeds, and V2 display components to match the look and feel of Discord. Includes built-in XSS protection, preventing users from inserting arbitrary HTML tags.
+## Discord HTML Transcripts
 
-## Getting Started
+Create shareable HTML transcripts from Discord.js channels or message collections. The export includes classic messages, embeds, attachments and Discord Components V2, rendered as native HTML and CSS.
 
-To get started with `discord-html-transcripts-v2` install the module and ensure you are running `discord.js^14`
+> A developer tool from **Egologic Space**.
 
-{% tabs %}
-{% tab title="NPM" %}
+## Install
 
-```shell
-npm install --save discord-html-transcripts-v2
+Choose one package manager:
+
+```bash
+npm install discord-html-transcripts-v2
 ```
 
-{% endtab %}
-
-{% tab title="PNPM" %}
-
-```shell
-pnpm i -S discord-html-transcripts-v2
+```bash
+pnpm add discord-html-transcripts-v2
 ```
 
-{% endtab %}
-
-{% tab title="Yarn" %}
-
-```shell
+```bash
 yarn add discord-html-transcripts-v2
 ```
 
-{% endtab %}
-{% endtabs %}
+The package supports `discord.js` v14 and v15. React is used internally for server rendering; your bot does not need a React peer dependency.
 
-## Contributing
+## Quick start
 
-The code to this module can be found on GitHub:
+```ts
+import { createTranscript } from 'discord-html-transcripts-v2';
 
-{% embed url="https://github.com/Exodo0/discord-html-transcripts-v2" %}
-Exodo0/discord-html-transcripts-v2
-{% endembed %}
+const transcript = await createTranscript(channel, {
+  limit: 500,
+  filename: `transcript-${channel.id}.html`,
+});
 
-The markdown files to this documentation can also be found there.
+await archiveChannel.send({ files: [transcript] });
+```
 
-## Bug Reports
+`createTranscript` returns a Discord.js `AttachmentBuilder` by default. You can also request a `Buffer` or an HTML string. See the [API reference](SUMMARY.md) and the [full README](../README.md) for options and image handling.
 
-If you find a bug, please create an issue on [GitHub](https://github.com/Exodo0/discord-html-transcripts-v2/issues).
+## Documentation
+
+- [Create a transcript from a channel](api-reference/createtranscript.md)
+- [Generate from messages](api-reference/generatefrommessages.md)
+- [Archive transcripts and their images](guides/archiving-transcripts.md)
+
+## Contributing and support
+
+- [Source code](https://github.com/Exodo0/discord-html-transcripts-v2)
+- [Report a bug or request a feature](https://github.com/Exodo0/discord-html-transcripts-v2/issues)
+
+The docs are standard Markdown and live in the repository's `docs/` directory.

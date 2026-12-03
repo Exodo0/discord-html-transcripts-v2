@@ -40,7 +40,7 @@ export type GenerateFromMessagesOptions<T extends ExportReturnType> = Partial<{
   filename: string;
 
   /**
-   * Whether to include the "Powered by discord-html-transcripts" footer
+   * Whether to include the "Powered by Egologic Space" footer
    * @default true
    */
   poweredBy: boolean;

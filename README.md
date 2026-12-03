@@ -1,9 +1,13 @@
-<h1 align="center">discord-html-transcripts-v2</h1>
+<p align="center"><img src="./assets/egologic-space-poster.webp" alt="Egologic Space anime poster" width="320" /></p>
+
+<h1 align="center">Discord HTML Transcripts</h1>
 
 <p align="center">
   Create shareable HTML transcripts from Discord.js channels or message collections.
   <br />
   Classic messages, embeds, attachments and Components V2 in one responsive document.
+  <br />
+  <code>discord-html-transcripts-v2</code> · an Egologic Space project
 </p>
 
 <p align="center">
@@ -15,6 +19,7 @@
 
 <p align="center">
   <a href="#get-started">Get started</a> ·
+  <a href="./docs/README.md">Documentation</a> ·
   <a href="#components-v2">Components V2</a> ·
   <a href="#options">Options</a> ·
   <a href="#image-handling">Image handling</a>
@@ -74,9 +79,7 @@ Set `limit` to `-1` or omit it to fetch the channel history. The bot needs acces
 import { ExportReturnType, generateFromMessages } from 'discord-html-transcripts-v2';
 
 const fetched = await channel.messages.fetch({ limit: 100 });
-const messages = [...fetched.values()].sort(
-  (a, b) => a.createdTimestamp - b.createdTimestamp,
-);
+const messages = [...fetched.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
 
 const html = await generateFromMessages(messages, channel, {
   returnType: ExportReturnType.String,
@@ -96,13 +99,13 @@ const buffer = await createTranscript(channel, { returnType: ExportReturnType.Bu
 
 ## What gets rendered
 
-| Classic transcript | Components V2 |
-| --- | --- |
-| Markdown, mentions and timestamps | Container, accent color and spoiler state |
-| Replies, threads and slash commands | Text Display, Section and accessory |
-| Embeds, fields, thumbnails and images | Media Gallery, Thumbnail and File |
+| Classic transcript                        | Components V2                             |
+| ----------------------------------------- | ----------------------------------------- |
+| Markdown, mentions and timestamps         | Container, accent color and spoiler state |
+| Replies, threads and slash commands       | Text Display, Section and accessory       |
+| Embeds, fields, thumbnails and images     | Media Gallery, Thumbnail and File         |
 | Images, video, audio and file attachments | Buttons, action rows and all select types |
-| Reactions and system messages | Separators, checkboxes and radio groups |
+| Reactions and system messages             | Separators, checkboxes and radio groups   |
 
 The generated document includes its styles and the small scripts needed for spoiler reveal and message navigation. It does not load the Derock Dev Discord components packages. Discord CDN links can still be used for avatars, emoji, or images that you choose not to embed.
 
@@ -125,23 +128,23 @@ The transcript is a static export: buttons and menus are styled representations 
 
 Both `createTranscript(channel, options)` and `generateFromMessages(messages, channel, options)` accept these generation options:
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `returnType` | `ExportReturnType` | `Attachment` | Return an `AttachmentBuilder`, `Buffer`, or HTML `string`. |
-| `filename` | `string` | `transcript-${channel.id}.html` | Attachment name when `returnType` is `Attachment`. |
-| `saveImages` | `boolean` | `false` | Embed supported image attachments as data URLs. See [Image handling](#image-handling). |
-| `callbacks` | `object` | `{}` | Override image, channel, user or role resolution. |
-| `poweredBy` | `boolean` | `true` | Include the package credit in the footer. |
-| `footerText` | `string` | `Exported {number} message{s}.` | Footer copy. `{number}` is replaced with the message count; `{s}` becomes `s` when needed. |
-| `favicon` | `'guild' \| string` | `'guild'` | Use the guild icon or a custom favicon URL. |
-| `hydrate` | `boolean` | `false` | Deprecated compatibility option. Native output does not need component hydration. |
+| Option       | Type                | Default                         | Description                                                                                |
+| ------------ | ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `returnType` | `ExportReturnType`  | `Attachment`                    | Return an `AttachmentBuilder`, `Buffer`, or HTML `string`.                                 |
+| `filename`   | `string`            | `transcript-${channel.id}.html` | Attachment name when `returnType` is `Attachment`.                                         |
+| `saveImages` | `boolean`           | `false`                         | Embed supported image attachments as data URLs. See [Image handling](#image-handling).     |
+| `callbacks`  | `object`            | `{}`                            | Override image, channel, user or role resolution.                                          |
+| `poweredBy`  | `boolean`           | `true`                          | Include the Egologic Space credit in the footer.                                           |
+| `footerText` | `string`            | `Exported {number} message{s}.` | Footer copy. `{number}` is replaced with the message count; `{s}` becomes `s` when needed. |
+| `favicon`    | `'guild' \| string` | `'guild'`                       | Use the guild icon or a custom favicon URL.                                                |
+| `hydrate`    | `boolean`           | `false`                         | Deprecated compatibility option. Native output does not need component hydration.          |
 
 `createTranscript` also accepts:
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `limit` | `number` | all messages | Maximum number of messages to fetch. Use `-1` for the full channel history. |
-| `filter` | `(message) => boolean` | include all | Include only messages for which the callback returns `true`. |
+| Option   | Type                   | Default      | Description                                                                 |
+| -------- | ---------------------- | ------------ | --------------------------------------------------------------------------- |
+| `limit`  | `number`               | all messages | Maximum number of messages to fetch. Use `-1` for the full channel history. |
+| `filter` | `(message) => boolean` | include all  | Include only messages for which the callback returns `true`.                |
 
 ### Custom resolvers
 
@@ -172,15 +175,12 @@ const transcript = await createTranscript(channel, {
 });
 ```
 
-The default downloader skips files over 10 MB and tries to resize images to 800 × 800 with 75% WebP compression when `sharp` is available. Without `sharp`, it can still embed eligible images, but cannot resize or compress them. Non-image attachments and external avatars or emoji may remain URL-based.
+The default downloader skips files over 10 MB and uses `sharp`, when available, to resize images to fit within 800 × 800 and compress them at 75% quality. It keeps the original image format. Without `sharp`, it can still embed eligible images, but cannot resize or compress them. Non-image attachments and external avatars or emoji may remain URL-based.
 
 For a custom policy, build a resolver:
 
 ```ts
-import {
-  createTranscript,
-  TranscriptImageDownloader,
-} from 'discord-html-transcripts-v2';
+import { createTranscript, TranscriptImageDownloader } from 'discord-html-transcripts-v2';
 
 const resolveImageSrc = new TranscriptImageDownloader()
   .withMaxSize(5 * 1024) // KB per image

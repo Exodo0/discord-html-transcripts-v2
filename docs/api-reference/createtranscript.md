@@ -1,100 +1,98 @@
-# createTranscript
+---
+description: Create an HTML transcript by fetching messages from a Discord.js channel.
+---
 
-Will fetch (by default, all) the messages from the provided channel and can return either a `Buffer`, `string`, or `AttachmentBuilder`
+# `createTranscript`
 
-## Example&#x20;
+Fetch messages from a text-based Discord.js channel and render them as an HTML transcript. By default, the function fetches the channel history and returns a Discord.js `AttachmentBuilder`.
 
-{% tabs %}
-{% tab title="JavaScript" %}
-{% code lineNumbers="true" %}
+```ts
+import { createTranscript } from 'discord-html-transcripts-v2';
 
-```javascript
-const discordTranscripts = require("discord-html-transcripts");
-
-[...]
-
-// Notice the async here    ⤵️
-client.on('messageCreate', async (message) => {
-    if (message.content === "!transcript") {
-        // Use the following to fetch the transcript.
-        const transcript = await discordTranscripts.createTranscript(
-            message.channel,
-            {
-                // options go here
-                // for example
-                saveImages: true,
-                footerText: "Saved {number} message{s}"
-            }
-        );
-
-        // and by default, createTranscript will return an AttachmentBuilder
-        // which you can directly send to discord.js
-        message.reply({
-            content: "Here's your transcript!",
-            files: [transcript]
-        });
-    }
+const transcript = await createTranscript(channel, {
+  limit: 500,
+  filename: `transcript-${channel.id}.html`,
 });
+
+await archiveChannel.send({ files: [transcript] });
 ```
 
-{% endcode %}
-{% endtab %}
+## CommonJS
 
-{% tab title="TypeScript" %}
-{% code lineNumbers="true" %}
+```js
+const { createTranscript } = require('discord-html-transcripts-v2');
 
-```typescript
-import * as discordTranscripts from "discord-html-transcripts";
-
-[...]
-
-// Notice the async here    ⤵️
-client.on('messageCreate', async (message) => {
-    if (message.content === "!transcript") {
-        // Use the following to fetch the transcript.
-        const transcript = await discordTranscripts.createTranscript(
-            message.channel,
-            {
-                // options go here
-                // for example
-                saveImages: true,
-                footerText: "Saved {number} message{s}"
-            }
-        );
-
-        // and by default, createTranscript will return an AttachmentBuilder
-        // which you can directly send to discord.js
-        message.reply({
-            content: "Here's your transcript!",
-            files: [transcript]
-        });
-    }
+const transcript = await createTranscript(channel, {
+  limit: 500,
 });
+
+await archiveChannel.send({ files: [transcript] });
 ```
 
-{% endcode %}
-{% endtab %}
-{% endtabs %}
+## Signature
+
+```ts
+createTranscript<T extends ExportReturnType = ExportReturnType.Attachment>(
+  channel: TextBasedChannel,
+  options?: CreateTranscriptOptions<T>,
+): Promise<ObjectType<T>>
+```
+
+The bot must be able to view the channel and read its message history.
 
 ## Parameters
 
-```javascript
-createTranscript(channel, (options = {}));
-```
-
 ### `channel: TextBasedChannel`
 
-Defined in [discord.js](https://discord.js.org/#/docs/discord.js/main/typedef/GuildTextBasedChannel) as `TextChannel | NewsChannel | ThreadChannel | VoiceChannel`\
-``This is the channel Discord HTML Transcripts will fetch messages from.&#x20;
+The channel whose messages should be exported. This can be a text channel, announcement channel, thread, or another Discord.js text-based channel.
 
 ### `options: CreateTranscriptOptions`
 
-The same options as [generatefrommessages.md](generatefrommessages.md 'mention') but adds the `limit` option which lets you limit set the number of messages to fetch.
+`createTranscript` accepts all [shared generation options](#shared-generation-options), plus the following channel-fetching options:
 
-### `options.limit: number`
+| Option   | Type                                     | Default      | Description                                                                         |
+| -------- | ---------------------------------------- | ------------ | ----------------------------------------------------------------------------------- |
+| `limit`  | `number`                                 | All messages | Maximum number of messages to fetch. Omit it or use `-1` to fetch the full history. |
+| `filter` | `(message: Message<boolean>) => boolean` | Include all  | Return `true` for each message to include in the transcript.                        |
 
-The number of messages to fetch.
+## Shared generation options
 
-### `options.filter: (message: Message<boolean>) => boolean`
+| Option       | Type                | Default                         | Description                                                                                 |
+| ------------ | ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `returnType` | `ExportReturnType`  | `Attachment`                    | Return an `AttachmentBuilder`, `Buffer`, or HTML `string`.                                  |
+| `filename`   | `string`            | `transcript-${channel.id}.html` | Attachment name when the return type is `Attachment`.                                       |
+| `saveImages` | `boolean`           | `false`                         | Embed supported image attachments as data URLs. Other remote assets may remain URL-based.   |
+| `callbacks`  | `object`            | `{}`                            | Custom image, channel, user and role resolvers.                                             |
+| `poweredBy`  | `boolean`           | `true`                          | Include the Egologic Space credit in the footer.                                            |
+| `footerText` | `string`            | `Exported {number} message{s}.` | Footer text. `{number}` is replaced with the count; `{s}` is replaced with `s` when needed. |
+| `favicon`    | `'guild' \| string` | `'guild'`                       | Use the guild icon or a custom favicon URL.                                                 |
+| `hydrate`    | `boolean`           | `false`                         | Deprecated compatibility option. Native HTML output does not need hydration.                |
 
-A function that will be called for each message to determine if it should be included in the transcript. If false, the message will not be included.
+### Return formats
+
+```ts
+import { ExportReturnType, createTranscript } from 'discord-html-transcripts-v2';
+
+const attachment = await createTranscript(channel);
+const html = await createTranscript(channel, { returnType: ExportReturnType.String });
+const buffer = await createTranscript(channel, { returnType: ExportReturnType.Buffer });
+```
+
+### Image handling
+
+`saveImages` is `false` by default. Setting it to `true` downloads supported image attachments and embeds them in the HTML. The default downloader has a 10 MB per-image limit and uses `sharp` for resizing and compression when it is installed. See [Image handling](../../README.md#image-handling) for a custom resolver and details about external avatars and emoji.
+
+### Custom callbacks
+
+Use `callbacks` to customize image handling or how mentions resolve. The image resolver may return a URL or data URL; return `undefined` to keep the original URL, or `null` to omit the image.
+
+```ts
+const transcript = await createTranscript(channel, {
+  callbacks: {
+    resolveImageSrc: async (attachment, message) => attachment.url,
+    resolveUser: (id) => channel.client.users.fetch(id).catch(() => null),
+  },
+});
+```
+
+Available resolvers: `resolveImageSrc`, `resolveChannel`, `resolveUser` and `resolveRole`.
