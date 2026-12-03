@@ -1,5 +1,5 @@
 import React from 'react';
-import { DiscordSpoiler } from '@derockdev/discord-components-react';
+import { DiscordSpoiler } from '../primitives';
 
 interface DiscordContainerProps {
   children: React.ReactNode;
@@ -8,26 +8,14 @@ interface DiscordContainerProps {
 }
 
 function DiscordContainer({ children, accentColor, spoiler }: DiscordContainerProps) {
+  const hasAccent = accentColor !== undefined && accentColor !== null;
+  const accent = `#${accentColor?.toString(16).padStart(6, '0')}`;
   const container = (
-    <div
-      className="discord-v2-container"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        maxWidth: '524px',
-        backgroundColor: '#2b2d31',
-        borderRadius: '8px',
-        borderLeft: accentColor ? `4px solid #${accentColor.toString(16).padStart(6, '0')}` : 'none',
-        padding: accentColor ? '12px 16px' : '16px',
-        gap: '0',
-        boxSizing: 'border-box',
-        marginTop: '4px',
-        marginBottom: '4px',
-        overflow: 'hidden',
-      }}
-    >
-      {children}
+    <div className={`dcv2-container${hasAccent ? ' has-accent' : ''}`}>
+      <div className="dcv2-container-accent-wrap">
+        {hasAccent && <div className="dcv2-container-accent-bar" style={{ backgroundColor: accent }} />}
+        <div className="dcv2-container-inner">{children}</div>
+      </div>
     </div>
   );
 

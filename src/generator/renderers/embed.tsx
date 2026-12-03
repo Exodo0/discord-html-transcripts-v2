@@ -4,7 +4,7 @@ import {
   DiscordEmbedField,
   DiscordEmbedFields,
   DiscordEmbedFooter,
-} from '@derockdev/discord-components-react';
+} from './primitives';
 import type { Embed, Message } from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '..';

@@ -6,8 +6,8 @@ import {
   DiscordReactions,
   DiscordThread,
   DiscordThreadMessage,
-} from '@derockdev/discord-components-react';
-import { MessageFlags, type Message as MessageType } from 'discord.js';
+} from './primitives';
+import { MessageFlags, UserFlags, type Message as MessageType } from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '..';
 import { parseDiscordEmoji } from '../../utils/utils';
@@ -40,6 +40,13 @@ export default async function DiscordMessage({
       server={isCrosspost ?? undefined}
       highlight={message.mentions.everyone}
       profile={message.author.id}
+      author={message.member?.nickname ?? message.author.displayName ?? message.author.username}
+      avatar={message.member?.displayAvatarURL({ size: 64 }) ?? message.author.displayAvatarURL({ size: 64 })}
+      roleColor={message.member?.displayHexColor === '#000000' ? undefined : message.member?.displayHexColor}
+      bot={message.author.bot}
+      verified={message.author.flags?.has(UserFlags.VerifiedBot)}
+      roleName={message.member?.roles.hoist?.name}
+      roleIcon={message.member?.roles.icon?.iconURL() ?? undefined}
     >
       {/* reply */}
       <MessageReply message={message} context={context} />
@@ -115,7 +122,18 @@ export default async function DiscordMessage({
           }
         >
           {message.thread.lastMessage ? (
-            <DiscordThreadMessage profile={message.thread.lastMessage.author.id}>
+            <DiscordThreadMessage
+              profile={message.thread.lastMessage.author.id}
+              author={
+                message.thread.lastMessage.member?.nickname ??
+                message.thread.lastMessage.author.displayName ??
+                message.thread.lastMessage.author.username
+              }
+              avatar={
+                message.thread.lastMessage.member?.displayAvatarURL({ size: 32 }) ??
+                message.thread.lastMessage.author.displayAvatarURL({ size: 32 })
+              }
+            >
               <MessageContent
                 content={
                   message.thread.lastMessage.content.length > 128

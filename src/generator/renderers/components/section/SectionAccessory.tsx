@@ -8,16 +8,7 @@ function SectionAccessory({ children }: SectionAccessoryProps) {
   if (!children) return null;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        flexShrink: 0,
-      }}
-    >
-      {children}
-    </div>
+    <div className="dcv2-section-accessory">{children}</div>
   );
 }
 

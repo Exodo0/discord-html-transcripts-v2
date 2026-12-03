@@ -9,7 +9,7 @@ import {
   DiscordSpoiler,
   DiscordTime,
   DiscordUnderlined,
-} from '@derockdev/discord-components-react';
+} from './primitives';
 import parse, { type RuleTypesExtended } from 'discord-markdown-parser';
 import { ChannelType, type APIMessageComponentEmoji } from 'discord.js';
 import React from 'react';

@@ -1,4 +1,4 @@
-import { DiscordHeader, DiscordMessages as DiscordMessagesComponent } from '@derockdev/discord-components-react';
+import { DiscordHeader, DiscordMessages as DiscordMessagesComponent } from './renderers/primitives';
 import { ChannelType } from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '.';

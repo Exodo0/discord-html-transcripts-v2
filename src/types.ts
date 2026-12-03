@@ -60,8 +60,7 @@ export type GenerateFromMessagesOptions<T extends ExportReturnType> = Partial<{
   favicon: 'guild' | string;
 
   /**
-   * Whether to hydrate the html server-side
-   * @default false - the returned html will be hydrated client-side
+   * @deprecated Kept for backwards compatibility. Transcripts now render as native HTML and need no hydration.
    */
   hydrate: boolean;
 }>;

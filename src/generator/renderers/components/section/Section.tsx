@@ -13,16 +13,7 @@ interface DiscordSectionProps {
 
 function DiscordSection({ children, accessory, id, attachments }: DiscordSectionProps) {
   return (
-    <div
-      className="discord-section"
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        width: '100%',
-        alignItems: 'center',
-        gap: '16px',
-      }}
-    >
+    <div className="dcv2-section">
       <SectionContent>{children}</SectionContent>
       <SectionAccessory>
         {accessory && <Component component={accessory} id={id} attachments={attachments} />}

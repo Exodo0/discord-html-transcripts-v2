@@ -1,4 +1,4 @@
-import { DiscordActionRow, DiscordAttachment, DiscordSpoiler } from '@derockdev/discord-components-react';
+import { DiscordActionRow, DiscordSpoiler } from './primitives';
 import {
   ComponentType,
   type APIMessage,
@@ -38,6 +38,12 @@ function resolveMediaUrl(url: string, attachments: Map<string, AttachmentType>):
     }
   }
   return url;
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace(/\.0$/, '')} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')} MB`;
 }
 
 export default function ComponentRow({
@@ -86,29 +92,41 @@ export default function ComponentRow({
       );
 
     case ComponentType.File: {
-      const fileUrl = resolveMediaUrl(component.file.url, attachments ?? new Map());
+      const file = component.file;
+      const rawUrl = file.url;
+      const fileUrl = resolveMediaUrl(rawUrl, attachments ?? new Map());
+      const attachmentName = rawUrl.startsWith('attachment://') ? rawUrl.slice('attachment://'.length) : '';
+      const attachment = [...(attachments?.values() ?? [])].find(
+        (item) => item.name === attachmentName || item.url === fileUrl
+      );
+      let fallbackName = fileUrl.split('/').pop()?.split('?')[0] || 'Attachment';
+      try {
+        fallbackName = decodeURIComponent(fallbackName);
+      } catch {
+        // Keep the URL-derived filename if it contains malformed escapes.
+      }
+      const fileName = attachment?.name ?? (attachmentName || fallbackName);
+      const fileSize = attachment ? formatFileSize(attachment.size) : undefined;
       return (
-        <>
-          {component.spoiler ? (
-            <DiscordSpoiler key={component.id} slot="attachment">
-              <DiscordAttachment
-                type="file"
-                key={component.id}
-                slot="attachment"
-                url={fileUrl}
-                alt="Discord Attachment"
-              />
-            </DiscordSpoiler>
-          ) : (
-            <DiscordAttachment
-              type="file"
-              key={component.id}
-              slot="attachment"
-              url={fileUrl}
-              alt="Discord Attachment"
-            />
-          )}
-        </>
+        component.spoiler ? (
+          <DiscordSpoiler key={component.id} slot="attachment">
+            <a className="dcv2-file" href={fileUrl} target="_blank" rel="noreferrer">
+              <span className="dcv2-file-icon" aria-hidden="true">▤</span>
+              <span className="dcv2-file-info">
+                <span className="dcv2-file-name">{fileName}</span>
+                {fileSize && <span className="dcv2-file-size">{fileSize}</span>}
+              </span>
+            </a>
+          </DiscordSpoiler>
+        ) : (
+          <a key={component.id} className="dcv2-file" href={fileUrl} target="_blank" rel="noreferrer">
+            <span className="dcv2-file-icon" aria-hidden="true">▤</span>
+            <span className="dcv2-file-info">
+              <span className="dcv2-file-name">{fileName}</span>
+              {fileSize && <span className="dcv2-file-size">{fileSize}</span>}
+            </span>
+          </a>
+        )
       );
     }
 
@@ -146,16 +164,7 @@ export default function ComponentRow({
       return (
         <div
           key={id}
-          className="discord-text-display"
-          style={{
-            fontFamily: 'Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif',
-            fontSize: '14px',
-            lineHeight: '1.375rem',
-            color: '#dbdee1',
-            wordWrap: 'break-word',
-            overflowWrap: 'break-word',
-            whiteSpace: 'pre-wrap',
-          }}
+          className="dcv2-text-display"
         >
           <MessageContent content={component.content} context={{ ...context, type: RenderType.NORMAL }} />
         </div>
@@ -184,6 +193,7 @@ export function Component({
           type={ButtonStyleMapping[(component as any).style as keyof typeof ButtonStyleMapping]}
           url={(component as any).url ?? undefined}
           emoji={(component as any).emoji ? parseDiscordEmoji((component as any).emoji) : undefined}
+          disabled={(component as any).disabled}
         >
           {(component as any).label}
         </DiscordButton>

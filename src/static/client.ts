@@ -24,7 +24,7 @@ document.addEventListener('click', (e) => {
 });
 */
 export const scrollToMessage =
-  'document.addEventListener("click",t=>{let e=t.target;if(!e)return;let o=e?.getAttribute("data-goto");if(o){let r=document.getElementById(`m-${o}`);r?(r.scrollIntoView({behavior:"smooth",block:"center"}),r.style.backgroundColor="rgba(148, 156, 247, 0.1)",r.style.transition="background-color 0.5s ease",setTimeout(()=>{r.style.backgroundColor="transparent"},1e3)):console.warn("Message ${goto} not found.")}});';
+  'document.addEventListener("click",e=>{const link=e.target instanceof Element?e.target.closest("[data-goto]"):null;const id=link?.getAttribute("data-goto");if(!id)return;const message=document.getElementById(`m-${id}`);if(!message)return;message.scrollIntoView({behavior:"smooth",block:"center"});message.classList.add("discord-message-target");setTimeout(()=>message.classList.remove("discord-message-target"),1000)});';
 
 export const revealSpoiler =
-  'const s=document.querySelectorAll(".discord-spoiler");s.forEach(s=>s.addEventListener("click",()=>{if(s.classList.contains("discord-spoiler")){s.classList.remove("discord-spoiler");s.classList.add("discord-spoiler--revealed");}}));';
+  'const reveal=s=>{s.classList.add("discord-spoiler--revealed");s.setAttribute("aria-expanded","true")};document.addEventListener("click",e=>{const s=e.target instanceof Element?e.target.closest(".discord-spoiler"):null;if(s)reveal(s)});document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const s=e.target instanceof Element?e.target.closest(".discord-spoiler"):null;if(s){e.preventDefault();reveal(s)}});';

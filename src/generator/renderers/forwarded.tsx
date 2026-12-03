@@ -1,4 +1,4 @@
-import { DiscordAttachment, DiscordAttachments } from '@derockdev/discord-components-react';
+import { DiscordAttachment, DiscordAttachments } from './primitives';
 import { MessageFlags, type APIMessage, type APIAttachment, type Message } from 'discord.js';
 import React from 'react';
 import type { RenderMessageContext } from '..';

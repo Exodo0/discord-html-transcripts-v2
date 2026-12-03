@@ -1,24 +1,10 @@
 import { type Awaitable, type Channel, type Message, type Role, type User } from 'discord.js';
 import { prerenderToNodeStream } from 'react-dom/static';
 import React from 'react';
-import { buildProfiles } from '../utils/buildProfiles';
 import { revealSpoiler, scrollToMessage } from '../static/client';
-import { readFileSync } from 'fs';
-import path from 'path';
-import { renderToString } from '@derockdev/discord-components-core/hydrate';
 import DiscordMessages from './transcript';
 import type { ResolveImageCallback } from '../downloader/images';
 import { streamToString } from '../utils/utils';
-
-// read the package.json file and get the @derockdev/discord-components-core version
-let discordComponentsVersion = '^3.6.1';
-
-try {
-  const packagePath = path.join(__dirname, '..', '..', 'package.json');
-  const packageJSON = JSON.parse(readFileSync(packagePath, 'utf8'));
-  discordComponentsVersion = packageJSON.dependencies['@derockdev/discord-components-core'] ?? discordComponentsVersion;
-  // eslint-disable-next-line no-empty
-} catch {} // ignore errors
 
 export type RenderMessageContext = {
   messages: Message[];
@@ -35,12 +21,11 @@ export type RenderMessageContext = {
   footerText?: string;
   saveImages: boolean;
   favicon: 'guild' | string;
+  /** @deprecated Native HTML output no longer requires hydration. */
   hydrate: boolean;
 };
 
 export default async function render({ messages, channel, callbacks, ...options }: RenderMessageContext) {
-  const profiles = buildProfiles(messages);
-
   const { prelude } = await prerenderToNodeStream(
     <html>
       <head>
@@ -70,21 +55,6 @@ export default async function render({ messages, channel, callbacks, ...options 
           }}
         />
 
-        {!options.hydrate && (
-          <>
-            {/* profiles */}
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.$discordMessage={profiles:${JSON.stringify(await profiles)}}`,
-              }}
-            ></script>
-            {/* component library */}
-            <script
-              type="module"
-              src={`https://cdn.jsdelivr.net/npm/@derockdev/discord-components-core@${discordComponentsVersion}/dist/derockdev-discord-components-core/derockdev-discord-components-core.esm.js`}
-            ></script>
-          </>
-        )}
       </head>
 
       <body
@@ -96,24 +66,12 @@ export default async function render({ messages, channel, callbacks, ...options 
         <DiscordMessages messages={messages} channel={channel} callbacks={callbacks} {...options} />
       </body>
 
-      {/* Make sure the script runs after the DOM has loaded */}
-      {options.hydrate && <script dangerouslySetInnerHTML={{ __html: revealSpoiler }}></script>}
+      {/* Native HTML needs no web-component hydration; this only enables spoiler interaction. */}
+      <script dangerouslySetInnerHTML={{ __html: revealSpoiler }}></script>
     </html>
   );
 
   const markup = await streamToString(prelude);
-
-  if (options.hydrate) {
-    const result = await renderToString(markup, {
-      beforeHydrate: async (document) => {
-        document.defaultView.$discordMessage = {
-          profiles: await profiles,
-        };
-      },
-    });
-
-    return result.html;
-  }
 
   return markup;
 }

@@ -5,25 +5,8 @@ function DiscordSeparator({ divider, spacing }: { divider: boolean; spacing: Sep
   const isLarge = spacing === SeparatorSpacingSize.Large;
 
   return (
-    <div
-      className="discord-separator"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        padding: isLarge ? '8px 0' : '4px 0',
-        boxSizing: 'border-box',
-      }}
-    >
-      {divider && (
-        <div
-          style={{
-            width: '100%',
-            height: '1px',
-            backgroundColor: '#3f4248',
-          }}
-        />
-      )}
+    <div className={`dcv2-separator ${isLarge ? 'dcv2-separator-spacing-lg' : 'dcv2-separator-spacing-sm'}`}>
+      {divider && <hr className="dcv2-separator-line" />}
     </div>
   );
 }

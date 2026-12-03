@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MXRP · Vista previa del transcript</title>
+  <style>
+  /* Discord V2 Container */
+  .discord-v2-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 524px;
+    background-color: #2b2d31;
+    border-radius: 8px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Text Display */
+  .discord-text-display {
+    font-family: Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.375rem;
+    color: #dbdee1;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  /* Separator */
+  .discord-separator {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Section */
+  .discord-section {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Media Gallery */
+  .discord-media-gallery {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* Buttons */
+  .discord-button {
+    color: #ffffff !important;
+    padding: 2px 16px;
+    border-radius: 8px;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    height: 32px;
+    min-height: 32px;
+    min-width: 60px;
+    cursor: pointer;
+    font-family: Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-align: center;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+    white-space: nowrap;
+    line-height: 1;
+    gap: 8px;
+  }
+
+  .discord-button:hover {
+    opacity: 0.85;
+  }
+
+  .discord-button-primary {
+    background-color: #5865f2;
+  }
+
+  .discord-button-secondary {
+    background-color: #4e5058;
+  }
+
+  .discord-button-success {
+    background-color: #248046;
+  }
+
+  .discord-button-destructive {
+    background-color: #da373c;
+  }
+
+  /* Select Menu */
+  .discord-select-menu {
+    margin-top: 4px;
+    margin-bottom: 4px;
+    position: relative;
+    width: 100%;
+    max-width: 524px;
+    height: 40px;
+    background-color: #1e1f22;
+    border-radius: 4px;
+    color: #949ba4;
+    cursor: default;
+    font-family: Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    justify-content: space-between;
+    box-sizing: border-box;
+    border: 1px solid #1e1f22;
+  }
+
+  .discord-select-menu:hover {
+    background-color: #232428;
+  }
+
+  /* Discord Embed */
+  .discord-embed {
+    border-color: #5865f2;
+  }
+
+  :root {
+    color-scheme: dark;
+    --transcript-bg: #313338;
+    --transcript-surface: #2b2d31;
+    --transcript-raised: #232428;
+    --transcript-text: #dbdee1;
+    --transcript-muted: #949ba4;
+    --transcript-accent: #5865f2;
+    --transcript-border: #3f4147;
+  }
+
+  body {
+    background: var(--transcript-bg);
+    color: var(--transcript-text);
+    font-family: Inter, Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  .discord-messages {
+    box-sizing: border-box;
+    min-height: 100vh;
+    width: 100%;
+    overflow-wrap: anywhere;
+    background: var(--transcript-bg);
+    color: var(--transcript-text);
+    font: 15px/1.45 Inter, Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  .discord-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 16px clamp(16px, 4vw, 48px) 13px;
+    background: rgba(43, 45, 49, .97);
+    border-bottom: 1px solid var(--transcript-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+    backdrop-filter: blur(12px);
+  }
+
+  .discord-header-top, .discord-header-names { display: flex; align-items: center; }
+  .discord-header-top { gap: 12px; min-width: 0; }
+  .discord-header-icon, .discord-header-icon-fallback {
+    width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px; object-fit: cover;
+  }
+  .discord-header-icon-fallback {
+    display: grid; place-items: center; background: #3f4147; color: #b5bac1; font-size: 22px;
+  }
+  .discord-header-names { gap: 8px; min-width: 0; flex-wrap: wrap; }
+  .discord-header-guild { color: #b5bac1; font-size: 13px; font-weight: 600; }
+  .discord-header-channel { color: #f2f3f5; font-size: 17px; font-weight: 700; }
+  .discord-header-topic { margin: 9px 0 0 48px; color: var(--transcript-muted); font-size: 13px; }
+
+  .discord-message {
+    display: flex;
+    position: relative;
+    gap: 16px;
+    padding: 8px clamp(16px, 4vw, 48px);
+    border-left: 3px solid transparent;
+    transition: background-color .12s ease;
+  }
+  .discord-message:hover { background: rgba(4, 4, 5, .08); }
+  .discord-message-target { animation: transcript-target-flash 1s ease; }
+  @keyframes transcript-target-flash { 0%, 100% { background: transparent; } 20%, 70% { background: rgba(88, 101, 242, .18); } }
+  .discord-message-highlight { background: rgba(250, 166, 26, .08); border-left-color: #faa61a; }
+  .discord-message-server { border-left-color: #5865f2; }
+  .discord-message-avatar { width: 40px; height: 40px; flex: 0 0 40px; }
+  .discord-message-avatar img, .discord-reply-avatar, .discord-thread-message img {
+    display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+  }
+  .discord-message-avatar span {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: #404249; color: #dbdee1; font-weight: 700;
+  }
+  .discord-message-main { min-width: 0; flex: 1; }
+  .discord-message-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-height: 22px; }
+  .discord-message-author { color: #f2f3f5; font-weight: 600; }
+  .discord-message-timestamp, .discord-message-edited { color: var(--transcript-muted); font-size: 11px; }
+  .discord-badge { display: inline-flex; align-items: center; padding: 1px 4px; border-radius: 3px; background: #5865f2; color: #fff; font-size: 9px; font-weight: 700; line-height: 1.4; }
+  .discord-badge-bot { background: #5865f2; }
+  .discord-badge-verified { background: #3ba55c; }
+  .discord-role-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 4px; background: #232428; color: #c9cbd0; font-size: 11px; }
+  .discord-role-badge img { width: 12px; height: 12px; object-fit: contain; }
+  .discord-message-content { min-width: 0; color: var(--transcript-text); line-height: 1.45; }
+  .discord-message-content a, .discord-embed a { color: #00a8fc; text-decoration: none; }
+  .discord-message-content a:hover, .discord-embed a:hover { text-decoration: underline; }
+
+  .discord-command { display: inline-flex; align-items: center; gap: 5px; margin: 1px 0 5px; padding: 4px 8px; border-radius: 5px; background: #232428; color: #c9cdfb; font-size: 13px; font-weight: 600; }
+  .discord-command-prefix { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #5865f2; color: #fff; }
+  .discord-inline-code { padding: 2px 4px; border-radius: 4px; background: #2b2d31; color: #f2f3f5; font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .discord-code-block { max-width: 100%; margin: 6px 0; padding: 12px; overflow-x: auto; border: 1px solid #202124; border-radius: 6px; background: #1e1f22; color: #dbdee1; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre; }
+  .discord-quote { margin: 5px 0; padding: 2px 0 2px 12px; border-left: 4px solid #4e5058; color: #c9cbd0; }
+  .discord-mention { display: inline; padding: 0 2px; border-radius: 3px; background: rgba(88, 101, 242, .25); color: #c9cdfb; font-weight: 500; }
+  .discord-mention:hover, .discord-mention-highlight { background: #5865f2; color: #fff; }
+  .discord-mention-role { color: #e5a7fa; }
+  .discord-custom-emoji { width: 1.375em; height: 1.375em; margin: 0 1px; object-fit: contain; vertical-align: -.35em; }
+  .discord-custom-emoji-embed { width: 1.2em; height: 1.2em; }
+  .discord-custom-emoji-large { width: 2.5em; height: 2.5em; vertical-align: middle; }
+  .discord-time { color: #00a8fc; cursor: default; }
+
+  .discord-spoiler { display: inline-block; max-width: 100%; border-radius: 3px; background: #1e1f22; color: transparent; filter: blur(4px); cursor: pointer; user-select: none; transition: filter .15s ease, color .15s ease; }
+  .discord-spoiler--revealed { color: inherit; filter: none; user-select: text; }
+  .discord-spoiler img, .discord-spoiler video { display: block; max-width: 100%; }
+
+  .discord-reply { display: flex; position: relative; align-items: center; gap: 7px; min-height: 22px; margin: 0 0 4px; padding-left: 34px; color: var(--transcript-muted); font-size: 12px; }
+  .discord-reply-connector { position: absolute; top: 50%; left: 8px; width: 19px; height: 12px; border-top: 2px solid #4e5058; border-left: 2px solid #4e5058; border-radius: 6px 0 0; }
+  .discord-reply-avatar { width: 16px; height: 16px; flex: 0 0 16px; }
+  .discord-reply-body { min-width: 0; overflow: hidden; }
+  .discord-reply-author { display: inline-flex; align-items: center; gap: 4px; margin-right: 5px; color: #f2f3f5; font-weight: 600; }
+  .discord-reply-content { overflow: hidden; color: #b5bac1; text-overflow: ellipsis; white-space: nowrap; }
+  .discord-reply-attachment { color: #b5bac1; }
+
+  .discord-attachments { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-top: 6px; }
+  .discord-attachment { display: block; max-width: min(100%, 550px); color: inherit; }
+  .discord-attachment-image img { display: block; max-width: 100%; max-height: 600px; border-radius: 8px; object-fit: contain; }
+  .discord-attachment-video video { display: block; max-width: 100%; max-height: 480px; border-radius: 8px; background: #000; }
+  .discord-attachment-video > span, .discord-attachment-audio > span { display: block; margin-top: 4px; color: var(--transcript-muted); font-size: 12px; }
+  .discord-attachment-audio { width: min(100%, 420px); }
+  .discord-attachment-audio audio { display: block; width: 100%; }
+  .discord-attachment-file { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: min(100%, 420px); min-height: 68px; padding: 12px; border: 1px solid var(--transcript-border); border-radius: 8px; background: #2b2d31; text-decoration: none; }
+  .discord-file-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 7px; background: #1e1f22; color: #b5bac1; font-size: 20px; }
+  .discord-file-details { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; overflow: hidden; }
+  .discord-file-details strong { overflow: hidden; color: #00a8fc; text-overflow: ellipsis; white-space: nowrap; }
+  .discord-file-details small { color: var(--transcript-muted); }
+  .discord-file-download { color: var(--transcript-muted); font-size: 20px; }
+
+  .discord-embed { box-sizing: border-box; position: relative; max-width: 520px; margin: 6px 0; padding: 12px 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.08); border-left: 4px solid #5865f2; border-radius: 4px 8px 8px 4px; background: #2b2d31; color: #dbdee1; }
+  .discord-embed::after { display: table; clear: both; content: ''; }
+  .discord-embed-author { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #f2f3f5; font-size: 13px; font-weight: 600; }
+  .discord-embed-author img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+  .discord-embed-title { margin: 0 0 6px; color: #fff; font-size: 15px; font-weight: 700; }
+  .discord-embed-thumbnail { float: right; width: 80px; height: 80px; margin: 0 0 8px 12px; border-radius: 5px; object-fit: cover; }
+  .discord-embed-description { margin: 4px 0 8px; line-height: 1.4; }
+  .discord-embed-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+  .discord-embed-field { min-width: 0; grid-column: 1 / -1; }
+  .discord-embed-field-inline { grid-column: auto; }
+  .discord-embed-field > strong { display: block; margin-bottom: 3px; color: #f2f3f5; font-size: 13px; }
+  .discord-embed-field > div { font-size: 13px; line-height: 1.4; }
+  .discord-embed-image { display: block; max-width: 100%; max-height: 360px; margin-top: 8px; border-radius: 5px; object-fit: contain; }
+  .discord-embed-footer { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #b5bac1; font-size: 11px; }
+  .discord-embed-footer img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+
+  .discord-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .discord-reaction { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 2px 8px; border: 1px solid #3f4147; border-radius: 14px; background: #2b2d31; color: #dbdee1; font-size: 12px; }
+  .discord-reaction img { width: 18px; height: 18px; object-fit: contain; }
+  .discord-thread { max-width: 520px; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--transcript-border); border-radius: 8px; background: #2b2d31; }
+  .discord-thread-heading { display: flex; justify-content: space-between; gap: 8px; color: #f2f3f5; font-size: 13px; }
+  .discord-thread-heading span { color: #00a8fc; font-size: 12px; }
+  .discord-thread-preview { margin-top: 7px; color: #b5bac1; font-size: 12px; }
+  .discord-thread-message { display: flex; align-items: center; gap: 7px; }
+  .discord-thread-message img { width: 20px; height: 20px; flex: 0 0 20px; }
+  .discord-thread-author { color: #f2f3f5; font-weight: 600; }
+  .discord-system-message { padding: 8px clamp(16px, 4vw, 48px); color: #b5bac1; font-size: 14px; }
+  .discord-system-message::before { display: inline-block; width: 22px; color: #3ba55c; font-weight: 700; }
+  .discord-system-message-join::before { content: '+'; }
+  .discord-system-message-pin::before { content: '⌑'; color: #faa61a; }
+  .discord-system-message-boost::before { content: '✦'; color: #ff73fa; }
+  .discord-system-message-thread::before { content: '↳'; color: #00a8fc; }
+  .discord-action-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+
+  @media (max-width: 560px) {
+    .discord-message { gap: 10px; padding-right: 12px; padding-left: 12px; }
+    .discord-message-avatar, .discord-message-avatar img, .discord-message-avatar span { width: 34px; height: 34px; }
+    .discord-message-avatar { flex-basis: 34px; }
+    .discord-header { padding-right: 14px; padding-left: 14px; }
+    .discord-header-topic { margin-left: 0; }
+    .discord-system-message { padding-right: 12px; padding-left: 12px; }
+    .discord-embed-fields { grid-template-columns: 1fr; }
+    .discord-embed-field-inline { grid-column: 1 / -1; }
+  }
+
+
+  /* ---------------------------------------------------------
+     Discord HTML Transcripts - Components V2 Styles
+     Redesigned by aymenelouadi
+     https://github.com/aymenelouadi/discord-transcripts-v2
+  --------------------------------------------------------- */
+
+  /* -- V2 Container -- */
+  .dcv2-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(135deg, #1e1f22 0%, #1a1b1e 100%);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius-lg, 12px);
+    overflow: hidden;
+    margin: 6px 0;
+    box-sizing: border-box;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3);
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .dcv2-container:hover {
+    border-color: rgba(255,255,255,0.11);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .dcv2-container.has-accent {
+    border-left: none;
+  }
+
+  .dcv2-container-inner {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .dcv2-container-accent-bar {
+    width: 4px;
+    flex-shrink: 0;
+    align-self: stretch;
+    min-height: 100%;
+    border-radius: 0;
+  }
+
+  .dcv2-container-accent-wrap {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+  }
+
+  /* -- V2 Section -- */
+  .dcv2-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    max-width: 520px;
+    gap: 10px;
+    padding: 8px 0;
+    box-sizing: border-box;
+  }
+
+  .dcv2-section-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dcv2-section-accessory {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* -- V2 Separator -- */
+  .dcv2-separator {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dcv2-separator-line {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
+    border: none;
+    margin: 0;
+  }
+
+  .dcv2-separator-spacing-sm {
+    padding: 4px 0;
+  }
+
+  .dcv2-separator-spacing-lg {
+    padding: 10px 0;
+  }
+
+  /* -- V2 Media Gallery -- */
+  .dcv2-media-gallery {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    max-width: 520px;
+    border-radius: var(--radius-md, 10px);
+    overflow: hidden;
+    margin: 4px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+
+  .dcv2-media-gallery-item {
+    overflow: hidden;
+    position: relative;
+    background: #111214;
+    cursor: pointer;
+  }
+
+  .dcv2-media-gallery-item img,
+  .dcv2-media-gallery-item video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .dcv2-media-gallery-item:hover img,
+  .dcv2-media-gallery-item:hover video {
+    transform: scale(1.03);
+  }
+
+  .dcv2-media-gallery-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    font-family: 'Inter', Whitney, sans-serif;
+    backdrop-filter: blur(2px);
+    letter-spacing: -0.5px;
+  }
+
+  /* -- V2 Thumbnail -- */
+  .dcv2-thumbnail {
+    width: 84px;
+    height: 84px;
+    border-radius: var(--radius-sm, 6px);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #111214;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .dcv2-thumbnail:hover {
+    transform: scale(1.04);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+
+  .dcv2-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* -- V2 Text Display -- */
+  .dcv2-text-display {
+    color: #dde1e6;
+    font-size: 14px;
+    line-height: 1.45;
+    font-family: 'Inter', Whitney, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  /* -- Buttons -- */
+  .discord-button {
+    color: #ffffff !important;
+    padding: 3px 16px;
+    border-radius: 4px;
+    text-decoration: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    height: 34px;
+    min-height: 34px;
+    min-width: 60px;
+    cursor: pointer;
+    font-family: 'Inter', Whitney, sans-serif;
+    text-align: center;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    transition: filter 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .discord-button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.14s ease;
+  }
+
+  .discord-button:hover::before {
+    background: rgba(255,255,255,0.08);
+  }
+
+  .discord-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .discord-button.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .discord-button-emoji {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .discord-button-emoji img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .discord-button-link-icon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .discord-button-primary {
+    background: #5865f2;
+    box-shadow: 0 2px 8px rgba(88,101,242,0.3);
+  }
+
+  .discord-button-secondary {
+    background: #4e5058;
+  }
+
+  .discord-button-success {
+    background: #248046;
+    box-shadow: 0 2px 8px rgba(36,128,70,0.3);
+  }
+
+  .discord-button-destructive {
+    background: #da373c;
+    box-shadow: 0 2px 8px rgba(218,55,60,0.3);
+  }
+
+  .discord-button-link {
+    background: #4e5058;
+  }
+
+  .discord-button-premium {
+    background: linear-gradient(135deg, #e79232 0%, #c559de 100%);
+    box-shadow: 0 2px 12px rgba(197,89,222,0.35);
+  }
+
+  /* -- Action Row -- */
+  .discord-action-row-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0;
+    align-items: center;
+  }
+
+  /* -- Select Menu -- */
+  .discord-select-menu {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    min-height: 42px;
+    background: #1a1b1e;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: var(--radius-sm, 6px);
+    color: #b5bac1;
+    cursor: pointer;
+    font-family: 'Inter', Whitney, sans-serif;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    justify-content: space-between;
+    box-sizing: border-box;
+    user-select: none;
+    margin: 6px 0;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .discord-select-menu:hover {
+    border-color: rgba(255,255,255,0.18);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .discord-select-menu-placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    letter-spacing: 0.01em;
+  }
+
+  .discord-select-menu-arrow {
+    display: flex;
+    align-items: center;
+    margin-left: 10px;
+    flex-shrink: 0;
+    color: #6d6f78;
+    transition: color 0.15s ease;
+  }
+
+  .discord-select-menu:hover .discord-select-menu-arrow {
+    color: #b5bac1;
+  }
+
+  .discord-select-menu-options {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #1e1f22;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: var(--radius-sm, 6px);
+    z-index: 100;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4);
+  }
+
+  .discord-select-menu-option {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: #dde1e6;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.12s ease;
+  }
+
+  .discord-select-menu-option:last-child {
+    border-bottom: none;
+  }
+
+  .discord-select-menu-option:hover {
+    background: rgba(88,101,242,0.18);
+  }
+
+  .discord-select-menu-option-label {
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  .discord-select-menu-option-desc {
+    color: #6d6f78;
+    font-size: 11.5px;
+    margin-top: 2px;
+    letter-spacing: 0.01em;
+  }
+
+  /* -- V2 File Attachment -- */
+  .dcv2-file {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #1a1b1e;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: var(--radius-md, 10px);
+    padding: 12px 16px;
+    max-width: 520px;
+    margin: 6px 0;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .dcv2-file:hover {
+    background: #1e1f22;
+    border-color: rgba(255,255,255,0.13);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+
+  .dcv2-file-icon {
+    width: 32px;
+    height: 40px;
+    color: #949cf7;
+    flex-shrink: 0;
+  }
+
+  .dcv2-file-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dcv2-file-name {
+    color: #58a6ff;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Inter', Whitney, sans-serif;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .dcv2-file-size {
+    color: #6d6f78;
+    font-size: 12px;
+    font-family: 'Inter', Whitney, sans-serif;
+  }
+
+  /* -- User Mention -- */
+  .dc-user-mention {
+    display: inline;
+    cursor: pointer;
+  }
+
+  /* -- Profile Popup Card -- */
+  .dc-profile-card {
+    position: absolute;
+    z-index: 9999;
+    background: #232428;
+    border-radius: 12px;
+    width: 300px;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.5);
+    overflow: hidden;
+    display: none;
+    font-family: 'Inter', Whitney, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .dc-profile-banner {
+    height: 96px;
+    background: #5865f2;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .dc-profile-body {
+    padding: 12px 16px 16px;
+    position: relative;
+  }
+
+  .dc-profile-avatar-wrap {
+    position: absolute;
+    top: -40px;
+    left: 16px;
+  }
+
+  .dc-profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 6px solid #232428;
+    display: block;
+    background: #36393f;
+  }
+
+  .dc-profile-name-row {
+    margin-top: 52px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .dc-profile-display-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f2f3f5;
+    line-height: 1.2;
+  }
+
+  .dc-profile-bot-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #5865f2;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    border-radius: 4px;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+
+  .dc-profile-username {
+    font-size: 13px;
+    color: #b5bac1;
+    margin-top: 3px;
+  }
+
+  .dc-profile-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 10px 0;
+  }
+
+  .dc-profile-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #b5bac1;
+    margin-bottom: 6px;
+  }
+
+  .dc-role-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 12px;
+    color: #f2f3f5;
+  }
+
+  .dc-role-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+</style>
+
+<style>
+  * { box-sizing: border-box; }
+  .preview-page {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 16% 0%, rgba(63,0,255,.16), transparent 34rem),
+      radial-gradient(ellipse at 92% 30%, rgba(88,101,242,.09), transparent 32rem),
+      #0d0f14;
+    color: #dbdee1;
+    font-family: Inter, Whitney, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .preview-shell { width: min(100%, 1160px); margin: 0 auto; padding: 48px 32px 72px; }
+  .preview-intro { display:flex; align-items:center; justify-content:space-between; gap:28px; margin:0 0 26px; }
+  .preview-intro-copy { display:flex; align-items:center; gap:16px; min-width:0; }
+  .preview-brand-mark {
+    display:grid; place-items:center; width:54px; height:54px; flex:0 0 54px; border-radius:17px;
+    border:1px solid rgba(255,255,255,.16); background:linear-gradient(145deg,#6a58ff,#3f00ff 58%,#241078);
+    color:#fff; font-size:24px; font-weight:800; box-shadow:0 8px 28px rgba(63,0,255,.32);
+  }
+  .preview-eyebrow { margin:0; color:#a49bff; font-size:10px; font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
+  .preview-title { margin:5px 0 4px; color:#f2f3f5; font-size:clamp(23px,3vw,32px); font-weight:750; letter-spacing:-.045em; line-height:1.1; }
+  .preview-caption { margin:0; color:#8e939e; font-size:13px; }
+  .preview-stats { display:flex; gap:9px; flex:0 0 auto; }
+  .preview-stat { min-width:100px; padding:10px 14px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:rgba(255,255,255,.035); }
+  .preview-stat strong { display:block; color:#f2f3f5; font-size:15px; font-weight:700; }
+  .preview-stat span { color:#858b98; font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .preview-window { overflow:hidden; border:1px solid rgba(255,255,255,.1); border-radius:18px; background:#232428; box-shadow:0 28px 80px rgba(0,0,0,.48),0 2px 8px rgba(0,0,0,.3); }
+  .preview-window-bar { display:flex; align-items:center; gap:12px; min-height:46px; padding:0 17px; border-bottom:1px solid rgba(255,255,255,.07); background:#1c1d21; }
+  .preview-window-dots { display:flex; gap:6px; }
+  .preview-window-dots i { display:block; width:8px; height:8px; border-radius:50%; background:#4b4d55; }
+  .preview-window-dots i:first-child { background:#ed6a5e; }
+  .preview-window-dots i:nth-child(2) { background:#f4bf50; }
+  .preview-window-dots i:nth-child(3) { background:#61c554; }
+  .preview-window-label { color:#9297a2; font-size:11px; letter-spacing:.02em; }
+  .preview-window-tag { margin-left:auto; padding:4px 8px; border:1px solid rgba(164,155,255,.2); border-radius:20px; background:rgba(88,101,242,.12); color:#b7afff; font-size:9px; font-weight:800; letter-spacing:.1em; }
+  .discord-messages { max-width:none; min-height:0 !important; border:0; border-radius:0; box-shadow:none; }
+  .discord-header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px 28px; background:rgba(35,36,40,.96); }
+  .discord-header-icon-fallback { border-radius:13px; background:linear-gradient(145deg,#6a58ff,#3f00ff); color:#fff; font-size:20px; font-weight:800; }
+  .discord-header-guild { color:#aaa0ff; font-size:12px; letter-spacing:.02em; }
+  .discord-header-channel { color:#f2f3f5; font-size:18px; letter-spacing:-.02em; }
+  .discord-header-topic { max-width:45%; margin:0; color:#777e8b; font-size:11px; line-height:1.5; text-align:right; }
+  .discord-message { padding:14px 28px; }
+  .discord-message:hover { background:linear-gradient(90deg,rgba(88,101,242,.055),rgba(4,4,5,.025)); }
+  .discord-message-avatar { margin-top:2px; border-radius:50%; box-shadow:0 0 0 3px rgba(255,255,255,.035); }
+  .discord-message-avatar img { border:1px solid rgba(255,255,255,.14); }
+  .preview-avatar-fallback { display:none; }
+  .preview-avatar-fallback.is-visible { display:grid; place-items:center; background:linear-gradient(145deg,#6a58ff,#3f00ff); color:#fff; }
+  .discord-message-avatar span.preview-avatar-fallback { display:none; }
+  .discord-message-avatar span.preview-avatar-fallback.is-visible { display:grid; }
+  .discord-reply .preview-avatar-fallback { width:16px; height:16px; flex:0 0 16px; border-radius:50%; font-size:8px; }
+  .discord-message-header { gap:8px; }
+  .discord-message-author { letter-spacing:-.01em; }
+  .discord-role-badge { border:1px solid rgba(164,155,255,.1); background:rgba(88,101,242,.09); color:#aaa0ff; font-size:9px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; }
+  .discord-message-content { color:#c5c8ce; line-height:1.55; }
+  .discord-reply { color:#8d93a0; }
+  .discord-reply-connector { border-color:#484b55; }
+  .dcv2-container { max-width:700px; }
+  .dcv2-container-inner { gap:12px; }
+  .dcv2-text-display { color:#e0e2e7; }
+  .dcv2-section { padding:10px 0; }
+  .dcv2-media-gallery { max-width:100% !important; }
+  .dcv2-file { width:min(100%,520px); }
+  .discord-embed { max-width:700px; }
+  .preview-export-footer { padding:18px 22px 22px; border-top:1px solid rgba(255,255,255,.055); color:#777e8b; font-size:11px; text-align:center; }
+  .preview-export-footer strong { color:#b4b7c0; font-weight:600; }
+  @media (max-width:720px) {
+    .preview-shell { padding:24px 0 0; }
+    .preview-intro { align-items:flex-start; flex-direction:column; padding:0 18px; gap:16px; }
+    .preview-stats { width:100%; }
+    .preview-stat { flex:1; }
+    .preview-window { border-radius:0; border-right:0; border-left:0; }
+    .discord-header { display:block; padding:16px 18px; }
+    .discord-header-topic { max-width:none; margin:10px 0 0 48px; text-align:left; }
+    .discord-message { gap:11px; padding:13px 16px; }
+    .dcv2-container-inner { padding:12px; }
+    .dcv2-media-gallery { grid-template-columns:1fr 1fr !important; }
+  }
+  @media (max-width:420px) {
+    .preview-brand-mark { width:46px; height:46px; flex-basis:46px; border-radius:14px; }
+    .preview-title { font-size:23px; }
+    .preview-caption { font-size:12px; }
+    .preview-window-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .discord-message-avatar, .discord-message-avatar img, .discord-message-avatar span { width:34px; height:34px; }
+    .discord-message-avatar { flex-basis:34px; }
+    .dcv2-section { gap:8px; }
+    .dcv2-thumbnail { width:64px; height:64px; }
+  }
+</style>
+</head>
+<body class="preview-page">
+  <div class="preview-shell">
+    <header class="preview-intro">
+      <div class="preview-intro-copy">
+        <div class="preview-brand-mark" aria-hidden="true">M</div>
+        <div>
+          <p class="preview-eyebrow">MXRP · TRANSCRIPT PREVIEW</p>
+          <h1 class="preview-title">Conversación exportada</h1>
+          <p class="preview-caption">Una muestra del transcript clásico y los componentes V2.</p>
+        </div>
+      </div>
+      <div class="preview-stats" aria-label="Resumen del transcript">
+        <div class="preview-stat"><strong>03</strong><span>mensajes</span></div>
+        <div class="preview-stat"><strong>02</strong><span>cuentas</span></div>
+        <div class="preview-stat"><strong>V2</strong><span>componentes</span></div>
+      </div>
+    </header>
+    <section class="preview-window" aria-label="Vista del transcript">
+      <div class="preview-window-bar">
+        <span class="preview-window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="preview-window-label">MXRP <span aria-hidden="true">/</span> #transcripts</span>
+        <span class="preview-window-tag">VISTA PREVIA</span>
+      </div>
+      <main class="discord-messages">
+    <header class="discord-header">
+      <div class="discord-header-top">
+        <span class="discord-header-icon-fallback">#</span>
+        <div class="discord-header-names">
+        <span class="discord-header-guild">MXRP</span>
+          <span class="discord-header-channel"># transcripts</span>
+        </div>
+      </div>
+      <div class="discord-header-topic">Updates, exports and support · 3 messages captured</div>
+    </header>
+
+    <article id="m-1001" class="discord-message" data-profile="979454725189689375">
+      <div class="discord-message-avatar"><img class="preview-avatar-image" src="https://cdn.discordapp.com/avatars/979454725189689375/af0c5930f0dcd145b8eef93dcd5cebb2.webp?size=128" alt="Avatar de egologic" loading="lazy"><span class="preview-avatar-fallback">E</span></div>
+      <div class="discord-message-main">
+        <div class="discord-message-header">
+          <span class="discord-message-author" style="color:#3f00ff">egologic</span>
+          <time class="discord-message-timestamp" datetime="2026-12-02T15:24:00Z">9:24 AM</time>
+        </div>
+        <div class="discord-message-content">
+          <div class="discord-reply">
+            <span class="discord-reply-connector" aria-hidden="true"></span>
+            <img class="discord-reply-avatar preview-avatar-image" src="https://cdn.discordapp.com/avatars/1475063708483846235/b1deb33230f82f54bed4ae465c8a5b10.webp?size=128" alt="Avatar de MXRP" loading="lazy"><span class="preview-avatar-fallback">M</span>
+            <div class="discord-reply-body">
+              <div class="discord-reply-author">MXRP <span class="discord-badge discord-badge-bot">BOT</span></div>
+              <div class="discord-reply-content">¿Podemos ver cómo queda el nuevo transcript?</div>
+            </div>
+          </div>
+          <div>Sí. Así se ve la nueva vista de <span class="discord-mention discord-mention-channel">#transcripts</span>. El spoiler se puede revelar y el bloque de código conserva el formato.</div>
+          <div style="margin-top:5px">Generado con <code class="discord-inline-code">discord-html-transcripts</code>.</div>
+          <div style="margin-top:6px"><span class="discord-spoiler" role="button" tabindex="0" aria-label="Spoiler, click to reveal" aria-expanded="false">el renderer ahora genera HTML nativo</span></div>
+        </div>
+        <div class="discord-reactions">
+          <span class="discord-reaction"><span aria-hidden="true">✨</span><span>4</span></span>
+          <span class="discord-reaction"><span aria-hidden="true">👍</span><span>2</span></span>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-1002" class="discord-message" data-profile="1475063708483846235">
+      <div class="discord-message-avatar"><img class="preview-avatar-image" src="https://cdn.discordapp.com/avatars/1475063708483846235/b1deb33230f82f54bed4ae465c8a5b10.webp?size=128" alt="Avatar de MXRP" loading="lazy"><span class="preview-avatar-fallback">M</span></div>
+      <div class="discord-message-main">
+        <div class="discord-message-header">
+          <span class="discord-message-author">MXRP</span>
+          <span class="discord-badge discord-badge-bot">BOT</span>
+          <time class="discord-message-timestamp" datetime="2026-12-02T15:25:00Z">9:25 AM</time>
+        </div>
+        <div class="discord-message-content">
+          <div class="discord-attachments discord-attachments-components">
+            <div class="dcv2-container has-accent">
+              <div class="dcv2-container-accent-wrap">
+                <div class="dcv2-container-accent-bar" style="background-color:#5865f2"></div>
+                <div class="dcv2-container-inner">
+                  <div class="dcv2-text-display"><strong>System overview</strong><br>Todos los servicios están operativos. Estado actualizado hace un momento.</div>
+                  <div class="dcv2-section">
+                    <div class="dcv2-section-content">
+                      <div class="dcv2-text-display"><strong>Production</strong></div>
+                      <div class="dcv2-text-display" style="color:#949ba4">All services healthy · updated just now</div>
+                    </div>
+                    <div class="dcv2-section-accessory">
+                      <div class="dcv2-thumbnail"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23e79232%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235865f2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2285%22%20r%3D%2296%22%20fill%3D%22%23fff%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M0%20285%20170%20160l120%2095%20115-125%20235%20190v40H0Z%22%20fill%3D%22%23111214%22%20opacity%3D%22.34%22%2F%3E%3Ctext%20x%3D%2242%22%20y%3D%22235%22%20fill%3D%22white%22%20font-size%3D%2288%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%3EM%3C%2Ftext%3E%3Ctext%20x%3D%2244%22%20y%3D%22300%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22Arial%2Csans-serif%22%20opacity%3D%22.85%22%3EMXRP%3C%2Ftext%3E%3C%2Fsvg%3E" alt="MXRP status artwork" width="640" height="360"></div>
+                    </div>
+                  </div>
+                  <div class="dcv2-separator dcv2-separator-spacing-sm"><hr class="dcv2-separator-line"></div>
+                  <div class="dcv2-media-gallery" style="display:grid;gap:3px;width:100%;max-width:520px;border-radius:10px;overflow:hidden;grid-template-columns:1fr 1fr;grid-template-rows:auto">
+                    <div class="dcv2-media-gallery-item" style="overflow:hidden;position:relative;background:#111214"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%235865f2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23182044%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2285%22%20r%3D%2296%22%20fill%3D%22%23fff%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M0%20285%20170%20160l120%2095%20115-125%20235%20190v40H0Z%22%20fill%3D%22%23111214%22%20opacity%3D%22.34%22%2F%3E%3Ctext%20x%3D%2242%22%20y%3D%22235%22%20fill%3D%22white%22%20font-size%3D%2288%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%3E01%3C%2Ftext%3E%3Ctext%20x%3D%2244%22%20y%3D%22300%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22Arial%2Csans-serif%22%20opacity%3D%22.85%22%3ESYSTEM%20STATUS%3C%2Ftext%3E%3C%2Fsvg%3E" alt="System status illustration" width="640" height="360" loading="lazy"></div>
+                    <div class="dcv2-media-gallery-item" style="overflow:hidden;position:relative;background:#111214"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22360%22%20viewBox%3D%220%200%20640%20360%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23248046%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230c392d%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22640%22%20height%3D%22360%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22510%22%20cy%3D%2285%22%20r%3D%2296%22%20fill%3D%22%23fff%22%20opacity%3D%22.12%22%2F%3E%3Cpath%20d%3D%22M0%20285%20170%20160l120%2095%20115-125%20235%20190v40H0Z%22%20fill%3D%22%23111214%22%20opacity%3D%22.34%22%2F%3E%3Ctext%20x%3D%2242%22%20y%3D%22235%22%20fill%3D%22white%22%20font-size%3D%2288%22%20font-family%3D%22Arial%2Csans-serif%22%20font-weight%3D%22700%22%3E02%3C%2Ftext%3E%3Ctext%20x%3D%2244%22%20y%3D%22300%22%20fill%3D%22white%22%20font-size%3D%2225%22%20font-family%3D%22Arial%2Csans-serif%22%20opacity%3D%22.85%22%3EDEPLOYMENT%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Deployment illustration" width="640" height="360" loading="lazy"></div>
+                  </div>
+                  <div class="discord-action-row discord-action-row-wrap">
+                    <a class="discord-button discord-button-primary" href="#status"><span>Open status</span><span class="discord-button-link-icon" aria-hidden="true">↗</span></a>
+                    <span class="discord-button discord-button-success"><span>All systems go</span></span>
+                    <a class="discord-button discord-button-link" href="#docs"><span>Documentation</span><span class="discord-button-link-icon" aria-hidden="true">↗</span></a>
+                  </div>
+                  <div class="discord-select-menu">
+                    <div class="discord-select-menu-placeholder">Choose an environment</div>
+                    <div class="discord-select-menu-arrow" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10L12 15L17 10H7Z"/></svg></div>
+                  </div>
+                  <a class="dcv2-file" href="#release-notes">
+                    <span class="dcv2-file-icon" aria-hidden="true">▤</span>
+                    <span class="dcv2-file-info"><span class="dcv2-file-name">release-notes-v4.6.2.pdf</span><span class="dcv2-file-size">248 KB</span></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article id="m-1003" class="discord-message" data-profile="979454725189689375">
+      <div class="discord-message-avatar"><img class="preview-avatar-image" src="https://cdn.discordapp.com/avatars/979454725189689375/af0c5930f0dcd145b8eef93dcd5cebb2.webp?size=128" alt="Avatar de egologic" loading="lazy"><span class="preview-avatar-fallback">E</span></div>
+      <div class="discord-message-main">
+        <div class="discord-message-header">
+          <span class="discord-message-author" style="color:#3f00ff">egologic</span>
+          <time class="discord-message-timestamp" datetime="2026-12-02T15:26:00Z">9:26 AM</time>
+        </div>
+        <div class="discord-message-content">
+          <div>La tarjeta V2 y el embed clásico conviven en el mismo transcript.</div>
+          <article class="discord-embed" style="border-left-color:#3ba55c">
+            <div class="discord-embed-author"><span>MXRP Releases</span></div>
+            <h3 class="discord-embed-title"><a href="#release">Versión 4.6.2 disponible</a></h3>
+            <div class="discord-embed-description">Una vista más clara, componentes adaptables y spoilers interactivos.</div>
+            <div class="discord-embed-fields">
+              <div class="discord-embed-field discord-embed-field-inline"><strong>Renderer</strong><div>Native React SSR</div></div>
+              <div class="discord-embed-field discord-embed-field-inline"><strong>Components</strong><div>Buttons, galleries, sections</div></div>
+            </div>
+            <div class="discord-embed-footer"><span>Today at 9:26 AM</span></div>
+          </article>
+        </div>
+        <div class="discord-reactions">
+          <span class="discord-reaction"><span aria-hidden="true">🚀</span><span>3</span></span>
+          <span class="discord-reaction"><span aria-hidden="true">💜</span><span>5</span></span>
+        </div>
+      </div>
+    </article>
+
+    <div class="preview-export-footer"><strong>Exportación de ejemplo</strong> · 3 mensajes capturados · Vista adaptable a móvil</div>
+      </main>
+    </section>
+  </div>
+  <script>document.addEventListener("click",e=>{const link=e.target instanceof Element?e.target.closest("[data-goto]"):null;const id=link?.getAttribute("data-goto");if(!id)return;const message=document.getElementById(`m-${id}`);if(!message)return;message.scrollIntoView({behavior:"smooth",block:"center"});message.classList.add("discord-message-target");setTimeout(()=>message.classList.remove("discord-message-target"),1000)});const reveal=s=>{s.classList.add("discord-spoiler--revealed");s.setAttribute("aria-expanded","true")};document.addEventListener("click",e=>{const s=e.target instanceof Element?e.target.closest(".discord-spoiler"):null;if(s)reveal(s)});document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const s=e.target instanceof Element?e.target.closest(".discord-spoiler"):null;if(s){e.preventDefault();reveal(s)}});</script>
+  <script>
+    document.querySelectorAll('.preview-avatar-image').forEach((image) => {
+      const revealFallback = () => {
+        image.style.display = 'none';
+        const fallback = image.nextElementSibling;
+        if (fallback) fallback.classList.add('is-visible');
+      };
+      image.addEventListener('error', revealFallback, { once: true });
+      if (image.complete && image.naturalWidth === 0) revealFallback();
+    });
+  </script>
+</body>
+</html>
